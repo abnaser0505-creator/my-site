@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>موقع الوصفات الاحترافي - سعودي وهندي</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: #0f0f0f;
+    color: #f0f0f0;
+    direction: rtl;
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, #ff6600, #cc4400);
+    padding: 30px 20px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(255,102,0,0.4);
+    position: relative;
+  }
+  header h1 {
+    font-size: 2.2rem;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+  header p {
+    margin-top: 8px;
+    opacity: 0.9;
+    font-size: 1rem;
+  }
+
+  /* ===== LANGUAGE TOGGLE ===== */
+  .lang-toggle {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: flex;
+    gap: 0;
+    border-radius: 30px;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.5);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+  html[dir="ltr"] .lang-toggle {
+    left: auto;
+    right: 16px;
+  }
+  .lang-btn {
+    background: rgba(0,0,0,0.25);
+    color: rgba(255,255,255,0.8);
+    border: none;
+    padding: 8px 18px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition: all 0.25s;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .lang-btn:hover { background: rgba(0,0,0,0.4); color: #fff; }
+  .lang-btn.active {
+    background: #fff;
+    color: #cc4400;
+  }
+
+  /* ===== TABS ===== */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px 16px 0;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: #1e1e1e;
+    color: #ccc;
+    border: 2px solid #333;
+    padding: 12px 28px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: all 0.3s;
+  }
+  .tab-btn:hover { border-color: #ff6600; color: #ff6600; }
+  .tab-btn.active {
+    background: #ff6600;
+    color: white;
+    border-color: #ff6600;
+    box-shadow: 0 4px 16px rgba(255,102,0,0.5);
+  }
+
+  /* ===== SECTION TITLE ===== */
+  .section-title {
+    text-align: center;
+    padding: 28px 16px 8px;
+  }
+  .section-title h2 {
+    font-size: 1.7rem;
+    color: #ff6600;
+  }
+  .section-title p {
+    color: #888;
+    margin-top: 6px;
+    font-size: 0.95rem;
+  }
+
+  /* ===== GRID ===== */
+  .recipes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* ===== CARD ===== */
+  .recipe-card {
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .recipe-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(255,102,0,0.2);
+  }
+
+  .card-header {
+    background: linear-gradient(135deg, #1f1f1f, #2a1a00);
+    padding: 20px;
+    border-bottom: 2px solid #ff6600;
+  }
+  .card-header h3 {
+    font-size: 1.25rem;
+    color: #fff;
+  }
+  .card-meta {
+    display: flex;
+    gap: 16px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .meta-badge {
+    background: rgba(255,102,0,0.15);
+    border: 1px solid rgba(255,102,0,0.3);
+    color: #ff9944;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+  }
+
+  .card-body { padding: 18px; }
+
+  .ingredients-section h4,
+  .steps-section h4 {
+    color: #ff6600;
+    margin-bottom: 10px;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ingredients-list {
+    list-style: none;
+    padding: 0;
+  }
+  .ingredients-list li {
+    padding: 5px 0;
+    border-bottom: 1px solid #222;
+    color: #ccc;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .ingredients-list li::before {
+    content: '•';
+    color: #ff6600;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .toggle-steps-btn {
+    width: 100%;
+    margin-top: 16px;
+    background: linear-gradient(135deg, #ff6600, #cc4400);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: all 0.3s;
+    font-weight: bold;
+  }
+  .toggle-steps-btn:hover {
+    background: linear-gradient(135deg, #ff7722, #dd5511);
+    box-shadow: 0 4px 16px rgba(255,102,0,0.4);
+  }
+
+  .steps-section {
+    margin-top: 16px;
+    display: none;
+    animation: slideDown 0.3s ease;
+  }
+  .steps-section.open { display: block; }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .steps-list {
+    list-style: none;
+    padding: 0;
+    counter-reset: step-counter;
+  }
+  .steps-list li {
+    counter-increment: step-counter;
+    padding: 10px 0 10px 0;
+    border-bottom: 1px solid #222;
+    color: #ccc;
+    font-size: 0.9rem;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    line-height: 1.5;
+  }
+  .steps-list li:last-child { border-bottom: none; }
+  .step-num {
+    background: #ff6600;
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: bold;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ===== HIDDEN SECTION ===== */
+  .tab-section { display: none; }
+  .tab-section.active { display: block; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 30px 20px;
+    color: #555;
+    border-top: 1px solid #222;
+    margin-top: 40px;
+    font-size: 0.9rem;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.5rem; }
+    .recipes-grid { grid-template-columns: 1fr; padding: 12px; }
+    .tab-btn { padding: 10px 18px; font-size: 0.9rem; }
+    .lang-toggle { top: 10px; left: 10px; }
+    html[dir="ltr"] .lang-toggle { left: auto; right: 10px; }
+    .lang-btn { padding: 6px 12px; font-size: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="lang-toggle">
+    <button class="lang-btn active" id="btn-ar" onclick="setLang('ar')">عربي</button>
+    <button class="lang-btn" id="btn-hi" onclick="setLang('hi')">हिन्दी</button>
+  </div>
+  <h1 id="site-title">🍽️ الشيف أبو ناصر</h1>
+  <p id="site-subtitle">أشهى الوصفات السعودية والهندية بتفاصيل كاملة</p>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" id="tab-saudi" onclick="showTab('saudi')">🇸🇦 <span id="tab-saudi-label">الأكل السعودي</span></button>
+  <button class="tab-btn" id="tab-indian" onclick="showTab('indian')">🇮🇳 <span id="tab-indian-label">الأكل الهندي</span></button>
+</div>
+
+<!-- ======================== SAUDI ======================== -->
+<div id="saudi" class="tab-section active">
+  <div class="section-title">
+    <h2>🇸🇦 <span id="saudi-section-title">الوصفات السعودية</span></h2>
+    <p id="saudi-section-sub">أشهى الأكلات الخليجية الأصيلة</p>
+  </div>
+  <div class="recipes-grid">
+
+    <!-- 1. كبسة دجاج -->
+    <div class="recipe-card">
+      <div class="card-header">
+        <h3>🍗 <span class="t" data-ar="كبسة الدجاج" data-hi="चिकन कब्सा"></span></h3>
+        <div class="card-meta">
+          <span class="meta-badge">⏱️ <span class="t" data-ar="90 دقيقة" data-hi="90 मिनट"></span></span>
+          <span class="meta-badge">👥 <span class="t" data-ar="6 أشخاص" data-hi="6 लोग"></span></span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="ingredients-section">
+          <h4>🛒 <span class="t" data-ar="المقادير" data-hi="सामग्री"></span></h4>
+          <ul class="ingredients-list">
+            <li><span class="t" data-ar="دجاج كامل مقطع – 1.5 كجم" data-hi="कटा हुआ पूरा मुर्गा – 1.5 किग्रा"></span></li>
+            <li><span class="t" data-ar="أرز بسمتي – 3 أكواب" data-hi="बासमती चावल – 3 कप"></span></li>
+            <li><span class="t" data-ar="بصل كبير – 2 حبة (مفروم)" data-hi="बड़ा प्याज – 2 (कटा हुआ)"></span></li>
+            <li><span class="t" data-ar="طماطم – 3 حبات (مفرومة)" data-hi="टमाटर – 3 (कटे हुए)"></span></li>
+            <li><span class="t" data-ar="زيت أو سمن – 4 ملاعق كبيرة" data-hi="तेल या घी – 4 बड़े चम्मच"></span></li>
+            <li><span class="t" data-ar="ثوم – 4 فصوص (مدقوق)" data-hi="लहसुन – 4 कलियाँ (कुटा हुआ)"></span></li>
+            <li><span class="t" data-ar="زنجبيل طازج – ملعقة كبيرة (مبشور)" data-hi="ताज़ा अदरक – 1 बड़ा चम्मच (कसा हुआ)"></span></li>
+            <li><span class="t" data-ar="بهارات كبسة – ملعقتان كبيرتان" data-hi="कब्सा मसाला – 2 बड़े चम्मच"></span></li>
+            <li><span class="t" data-ar="كمون – ملعقة صغيرة" data-hi="जीरा – 1 छोटा चम्मच"></span></li>
+            <li><span class="t" data-ar="كركم – نصف ملعقة صغيرة" data-hi="हल्दी – आधा छोटा चम्मच"></span></li>
+            <li><span class="t" data-ar="قرفة عود – قطعة واحدة" data-hi="दालचीनी – 1 टुकड़ा"></span></li>
+            <li><span class="t" data-ar="هيل – 4 حبات" data-hi="इलायची – 4 दाने"></span></li>
+            <li><span class="t" data-ar="فلفل أسود – ملعقة صغيرة" data-hi="काली मिर्च – 1 छोटा चम्मच"></span></li>
+            <li><span class="t" data-ar="مرق دجاج – 5 أكواب" data-hi="चिकन शोरबा – 5 कप"></span></li>
+            <li><span class="t" data-ar="ملح – حسب الذوق" data-hi="नमक – स्वादानुसार"></span></li>
+            <li><span class="t" data-ar="زعفران – قليل مذاب في ماء ورد" data-hi="केसर – थोड़ा, गुलाब जल में घोला हुआ"></span></li>
+            <li><span class="t" data-ar="مكسرات للتزيين (لوز، زبيب)" data-hi="सजावट के लिए मेवे (बादाम, किशमिश)"></span></li>
+          </ul>
+        </div>
+        <button class="toggle-steps-btn" onclick="toggleSteps(this)">
+          <span class="t" data-ar="▶ طريقة التحضير" data-hi="▶ बनाने की विधि"></span>
+        </button>
+        <div class="steps-section">
+          <h4>📋 <span class="t" data-ar="خطوات التحضير" data-hi="तैयारी के चरण"></span></h4>
+          <ol class="steps-list">
+            <li><span class="step-num">1</span><span class="t" data-ar="انقع الأرز في ماء بارد لمدة 30 دقيقة ثم صفّه." data-hi="चावल को ठंडे पानी में 30 मिनट भिगोएं, फिर छान लें।"></span></li>
+            <li><span class="step-num">2</span><span class="t" data-ar="في قدر كبير، سخّن الزيت أو السمن على نار متوسطة وأضف البهارات الحبة (قرفة، هيل)." data-hi="एक बड़े बर्तन में मध्यम आंच पर तेल या घी गर्म करें और साबुत मसाले (दालचीनी, इलायची) डालें।"></span></li>
+            <li><span class="step-num">3</span><span class="t" data-ar="أضف البصل المفروم واتركه حتى يذهب إلى اللون الذهبي الداكن (15 دقيقة تقريبًا)." data-hi="कटा हुआ प्याज डालें और गहरा सुनहरा होने तक पकाएं (लगभग 15 मिनट)।"></span></li>
+            <li><span class="step-num">4</span><span class="t" data-ar="أضف الثوم والزنجبيل وحرّك دقيقتين." data-hi="लहसुन और अदरक डालें, 2 मिनट हिलाएं।"></span></li>
+            <li><span class="step-num">5</span><span class="t" data-ar="أضف قطع الدجاج واتركها تتحمر من جميع الجهات." data-hi="मुर्गे के टुकड़े डालें और सभी तरफ से भूरा होने दें।"></span></li>
+            <li><span class="step-num">6</span><span class="t" data-ar="أضف الطماطم وجميع البهارات المطحونة وحرّك جيدًا." data-hi="टमाटर और सभी पिसे मसाले डालें, अच्छी तरह मिलाएं।"></span></li>
+            <li><span class="step-num">7</span><span class="t" data-ar="أضف المرق وأضف الملح وأتركه يغلي ثم اخفض الحرارة وغطِّ لمدة 30 دقيقة." data-hi="शोरबा और नमक डालें, उबाल आने दें, फिर आंच धीमी करके 30 मिनट ढककर पकाएं।"></span></li>
+            <li><span class="step-num">8</span><span class="t" data-ar="أخرج الدجاج وصفّي المرق، ثم أعِد المرق إلى القدر." data-hi="मुर्गा निकालें और शोरबा छान लें, फिर शोरबा वापस बर्तन में डालें।"></span></li>
+            <li><span class="step-num">9</span><span class="t" data-ar="أضف الأرز المصفّى إلى المرق وغطِّ على نار هادئة لمدة 20 دقيقة." data-hi="छाने हुए चावल शोरबे में डालें और धीमी आंच पर 20 मिनट ढककर पकाएं।"></span></li>
+            <li><span class="step-num">10</span><span class="t" data-ar="أضف الزعفران المذاب ورتّب الدجاج فوق الأرز." data-hi="घुला हुआ केसर डालें और चावल के ऊपर मुर्गा सजाएं।"></span></li>
+            <li><span class="step-num">11</span><span class="t" data-ar="دَع على أضعف نار 10 دقائق إضافية ثم قدّم مع الزبادي والسلطة." data-hi="बिल्कुल धीमी आंच पर 10 मिनट और पकाएं, फिर दही और सलाद के साथ परोसें।"></span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. مندي -->
+    <div class="recipe-card">
+      <div class="card-header">
+        <h3>🥩 <span class="t" data-ar="مندي لحم" data-hi="मटन मन्दी"></span></h3>
+        <div class="card-meta">
+          <span class="meta-badge">⏱️ <span class="t" data-ar="4-5 ساعات" data-hi="4-5 घंटे"></span></span>
+          <span class="meta-badge">👥 <span class="t" data-ar="8 أشخاص" data-hi="8 लोग"></span></span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="ingredients-section">
+          <h4>🛒 <span class="t" data-ar="المقادير" data-hi="सामग्री"></span></h4>
+          <ul class="ingredients-list">
+            <li><span class="t" data-ar="لحم ضأن (رقبة أو كتف) – 2 كجم" data-hi="भेड़ का मांस (गर्दन या कंधा) – 2 किग्रा"></span></li>
+            <li><span class="t" data-ar="أرز بسمتي – 4 أكواب" data-hi="बासमती चावल – 4 कप"></span></li>
+            <li><span class="t" data-ar="بصل – 2 حبة كبيرة" data-hi="प्याज – 2 बड़े"></span></li>
+            <li><span class="t" data-ar="طماطم – 2 حبة" data-hi="टमाटर – 2"></span></li>
+            <li><span class="t" data-ar="ثوم – 6 فصوص" data-hi="लहसुन – 6 कलियाँ"></span></li>
+            <li><span class="t" data-ar="زنجبيل – ملعقة كبيرة" data-hi="अदरक – 1 बड़ा चम्मच"></span></li>
+            <li><span class="t" data-ar="بهارات مندي (كمون، كزبرة، فلفل، قرفة، هيل) – ملعقتان ونصف" data-hi="मन्दी मसाला (जीरा, धनिया, मिर्च, दालचीनी, इलायची) – ढाई चम्मच"></span></li>
+            <li><span class="t" data-ar="ورق الغار – 3 أوراق" data-hi="तेज पत्ता – 3"></span></li>
+            <li><span class="t" data-ar="سمن – 5 ملاعق كبيرة" data-hi="घी – 5 बड़े चम्मच"></span></li>
+            <li><span class="t" data-ar="ماء – 8 أكواب" data-hi="पानी – 8 कप"></span></li>
+            <li><span class="t" data-ar="ملح – حسب الذوق" data-hi="नमक – स्वादानुसार"></span></li>
+            <li><span class="t" data-ar="زعفران – قليل" data-hi="केसर – थोड़ा"></span></li>
+            <li><span class="t" data-ar="فحم للتدخين" data-hi="धुआँ देने के लिए कोयला"></span></li>
+            <li><span class="t" data-ar="مكسرات وزبيب للتزيين" data-hi="सजावट के लिए मेवे और किशमिश"></span></li>
+          </ul>
+        </div>
+        <button class="toggle-steps-btn" onclick="toggleSteps(this)">
+          <span class="t" data-ar="▶ طريقة التحضير" data-hi="▶ बनाने की विधि"></span>
+        </button>
+        <div class="steps-section">
+          <h4>📋 <span class="t" data-ar="خطوات التحضير" data-hi="तैयारी के चरण"></span></h4>
+          <ol class="steps-list">
+            <li><span class="step-num">1</span><span class="t" data-ar="تبّل اللحم بالثوم والزنجبيل وبهارات المندي والملح، واتركه ينقع ساعتين أو طوال الليل." data-hi="मांस को लहसुन, अदरक, मन्दी मसाला और नमक से मैरिनेट करें, 2 घंटे या रात भर रखें।"></span></li>
+            <li><span class="step-num">2</span><span class="t" data-ar="في قدر ضخم، حمّر البصل في السمن حتى يصبح ذهبيًا، ثم أضف الطماطم." data-hi="एक बड़े बर्तन में घी में प्याज सुनहरा होने तक भूनें, फिर टमाटर डालें।"></span></li>
+            <li><span class="step-num">3</span><span class="t" data-ar="أضف اللحم مع ورق الغار وبقية البهارات، وأضف الماء وغطِّ القدر." data-hi="मांस, तेज पत्ता और बाकी मसाले डालें, पानी डालें और बर्तन ढकें।"></span></li>
+            <li><span class="step-num">4</span><span class="t" data-ar="اطبخ على نار منخفضة جدًا لمدة 3 ساعات حتى يصبح اللحم طريًا جدًا." data-hi="बहुत धीमी आंच पर 3 घंटे पकाएं जब तक मांस बहुत नरम न हो जाए।"></span></li>
+            <li><span class="step-num">5</span><span class="t" data-ar="اسحب اللحم وصفّي المرق وقِس 8 أكواب منه." data-hi="मांस निकालें, शोरबा छानें और 8 कप मापें।"></span></li>
+            <li><span class="step-num">6</span><span class="t" data-ar="انقع الأرز 30 دقيقة ثم أضفه إلى المرق، واطبخ حتى يشرب الأرز السائل." data-hi="चावल 30 मिनट भिगोएं फिर शोरबे में डालें, पकाएं जब तक चावल पानी सोख लें।"></span></li>
+            <li><span class="step-num">7</span><span class="t" data-ar="لتدخين المندي: ضع وعاء صغير وسط القدر، وضع فيه فحمة مشتعلة وأضف قطرة سمن." data-hi="मन्दी को धुआँ देने के लिए: बर्तन के बीच एक छोटा कटोरा रखें, उसमें जलता कोयला और घी की एक बूंद डालें।"></span></li>
+            <li><span class="step-num">8</span><span class="t" data-ar="أغلق القدر فورًا 10 دقائق ليتشرب الدخان، ثم أزل الفحمة." data-hi="तुरंत बर्तन बंद करें 10 मिनट के लिए ताकि धुआँ समा जाए, फिर कोयला हटाएं।"></span></li>
+            <li><span class="step-num">9</span><span class="t" data-ar="رتّب الأرز في صحن كبير وضع اللحم فوقه وزيّن بالمكسرات والزبيب." data-hi="बड़े थाल में चावल सजाएं, ऊपर मांस रखें और मेवे व किशमिश से सजाएं।"></span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. جريش -->
+    <div class="recipe-card">
+      <div class="card-header">
+        <h3>🌾 <span class="t" data-ar="جريش" data-hi="जरीश (दलिया)"></span></h3>
+        <div class="card-meta">
+          <span class="meta-badge">⏱️ <span class="t" data-ar="2 ساعة" data-hi="2 घंटे"></span></span>
+          <span class="meta-badge">👥 <span class="t" data-ar="6 أشخاص" data-hi="6 लोग"></span></span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="ingredients-section">
+          <h4>🛒 <span class="t" data-ar="المقادير" data-hi="सामग्री"></span></h4>
+          <ul class="ingredients-list">
+            <li><span class="t" data-ar="جريش (قمح مجروش) – 2 كوب" data-hi="दलिया (कुटा गेहूं) – 2 कप"></span></li>
+            <li><span class="t" data-ar="لحم ضأن مقطع – 500 جرام" data-hi="कटा हुआ मटन – 500 ग्राम"></span></li>
+            <li><span class="t" data-ar="بصل – 2 حبة (مفروم)" data-hi="प्याज – 2 (कटा हुआ)"></span></li>
+            <li><span class="t" data-ar="طماطم – 3 حبات (مفرومة)" data-hi="टमाटर – 3 (कटे हुए)"></span></li>
+            <li><span class="t" data-ar="ثوم – 4 فصوص" data-hi="लहसुन – 4 कलियाँ"></span></li>
+            <li><span class="t" data-ar="حليب كامل الدسم – كوب واحد" data-hi="पूरा दूध – 1 कप"></span></li>
+            <li><span class="t" data-ar="سمن بلدي – 3 ملاعق" data-hi="देसी घी – 3 चम्मच"></span></li>
+            <li><span class="t" data-ar="بهارات مشكلة – ملعقة كبيرة" data-hi="मिश्रित मसाले – 1 बड़ा चम्मच"></span></li>
+            <li><span class="t" data-ar="كركم – نصف ملعقة" data-hi="हल्दी – आधा चम्मच"></span></li>
+            <li><span class="t" data-ar="فلفل أسود – نصف ملعقة" data-hi="काली मिर्च – आधा चम्मच"></span></li>
+            <li><span class="t" data-ar="ملح – حسب الذوق" data-hi="नमक – स्वादानुसार"></span></li>
+            <li><span class="t" data-ar="ماء – 6 أكواب" data-hi="पानी – 6 कप"></span></li>
+            <li><span class="t" data-ar="كزبرة خضراء للتزيين" data-hi="सजावट के लिए हरा धनिया"></span></li>
+          </ul>
+        </div>
+        <button class="toggle-steps-btn" onclick="toggleSteps(this)">
+          <span class="t" data-ar="▶ طريقة التحضير" data-hi="▶ बनाने की विधि"></span>
+        </button>
+        <div class="steps-section">
+          <h4>📋 <span class="t" data-ar="خطوات التحضير" data-hi="तैयारी के चरण"></span></h4>
+          <ol class="steps-list">
+            <li><span class="step-num">1</span><span class="t" data-ar="انقع الجريش في ماء بارد لمدة ساعة." data-hi="दलिया को ठंडे पानी में 1 घंटे भिगोएं।"></span></li>
+            <li><span class="step-num">2</span><span class="t" data-ar="اطبخ اللحم في الماء مع الملح وبعض البهارات حتى ينضج (نحو ساعة)." data-hi="मांस को नमक और कुछ मसालों के साथ पानी में पकाएं जब तक गल न जाए (लगभग 1 घंटा)।"></span></li>
+            <li><span class="step-num">3</span><span class="t" data-ar="أخرج اللحم وصفّي المرق، ثم أضف الجريش المصفّى إلى المرق." data-hi="मांस निकालें और शोरबा छानें, फिर छाना हुआ दलिया शोरबे में डालें।"></span></li>
+            <li><span class="step-num">4</span><span class="t" data-ar="في مقلاة، حمّر البصل في السمن حتى يذهب إلى الذهبي الداكن." data-hi="एक पैन में घी में प्याज गहरा सुनहरा होने तक भूनें।"></span></li>
+            <li><span class="step-num">5</span><span class="t" data-ar="أضف الثوم والطماطم والبهارات، واطبخ 10 دقائق." data-hi="लहसुन, टमाटर और मसाले डालें, 10 मिनट पकाएं।"></span></li>
+            <li><span class="step-num">6</span><span class="t" data-ar="أضف هذا الخليط إلى قدر الجريش وحرّك جيدًا." data-hi="यह मिश्रण दलिये के बर्तन में डालें और अच्छी तरह हिलाएं।"></span></li>
+            <li><span class="step-num">7</span><span class="t" data-ar="اطبخ على نار هادئة مع التحريك المستمر لمدة 40-50 دقيقة حتى يتماسك الجريش." data-hi="लगातार हिलाते हुए धीमी आंच पर 40-50 मिनट पकाएं जब तक दलिया गाढ़ा हो जाए।"></span></li>
+            <li><span class="step-num">8</span><span class="t" data-ar="أضف الحليب وأعِد اللحم المقطع وحرّك 10 دقائق إضافية." data-hi="दूध डालें और कटा हुआ मांस वापस डालें, 10 मिनट और हिलाएं।"></span></li>
+            <li><span class="step-num">9</span><span class="t" data-ar="قدّم ساخنًا مع تقطير السمن البلدي على السطح والكزبرة الخضراء." data-hi="गरम परोसें, ऊपर से देसी घी और हरा धनिया डालकर।"></span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. مطبق -->
+    <div class="recipe-card">
+      <div class="card-header">
+        <h3>🥙 <span class="t" data-ar="مطبق" data-hi="मुतब्बक"></span></h3>
+        <div class="card-meta">
+          <span class="meta-badge">⏱️ <span class="t" data-ar="60 دقيقة" data-hi="60 मिनट"></span></span>
+          <span class="meta-badge">👥 <span class="t" data-ar="4 أشخاص" data-hi="4 लोग"></span></span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="ingredients-section">
+          <h4>🛒 <span class="t" data-ar="المقادير" data-hi="सामग्री"></span></h4>
+          <ul class="ingredients-list">
+            <li><strong><span class="t" data-ar="للعجينة:" data-hi="आटे के लिए:"></span></strong></li>
+            <li><span class="t" data-ar="دقيق – 3 أكواب" data-hi="मैदा – 3 कप"></span></li>
+            <li><span class="t" data-ar="ماء دافئ – كوب وربع" data-hi="गुनगुना पानी – सवा कप"></span></li>
+            <li><span class="t" data-ar="ملح – نصف ملعقة صغيرة" data-hi="नमक – आधा छोटा चम्मच"></span></li>
+            <li><span class="t" data-ar="زيت – ملعقتان كبيرتان" data-hi="तेल – 2 बड़े चम्मच"></span></li>
+            <li><strong><span class="t" data-ar="للحشوة:" data-hi="भरावन के लिए:"></span></strong></li>
+            <li><span class="t" data-ar="لحم مفروم – 400 جرام" data-hi="कीमा – 400 ग्राम"></span></li>
+            <li><span class="t" data-ar="بصل – 2 حبة (مفروم ناعم)" data-hi="प्याज – 2 (बारीक कटा)"></span></li>
+            <li><span class="t" data-ar="ثوم – 3 فصوص" data-hi="लहसुन – 3 कलियाँ"></span></li>
+            <li><span class="t" data-ar="بيض – 3 حبات" data-hi="अंडे – 3"></span></li>
+            <li><span class="t" data-ar="كزبرة خضراء – حفنة" data-hi="हरा धनिया – एक मुट्ठी"></span></li>
+            <li><span class="t" data-ar="بهارات مشكلة – ملعقة كبيرة" data-hi="मिश्रित मसाले – 1 बड़ा चम्मच"></span></li>
+            <li><span class="t" data-ar="فلفل أخضر حار – 1 (اختياري)" data-hi="हरी मिर्च – 1 (वैकल्पिक)"></span></li>
+            <li><span class="t" data-ar="ملح وفلفل – حسب الذوق" data-hi="नमक और काली मिर्च – स्वादानुसार"></span></li>
+          </ul>
+        </div>
+        <button class="toggle-steps-btn" onclick="toggleSteps(this)">
+          <span class="t" data-ar="▶ طريقة التحضير" data-hi="▶ बनाने की विधि"></span>
+        </button>
+        <div class="steps-section">
+          <h4>📋 <span class="t" data-ar="خطوات التحضير" data-hi="तैयारी के चरण"></span></h4>
+          <ol class="steps-list">
+            <li><span class="step-num">1</span><span class="t" data-ar="اعجن الدقيق مع الملح والزيت والماء حتى تحصل على عجينة ناعمة، غطِّها واتركها ترتاح 30 دقيقة." data-hi="मैदे को नमक, तेल और पानी के साथ गूंधें जब तक मुलायम आटा न बन जाए, ढककर 30 मिनट रखें।"></span></li>
+            <li><span class="step-num">2</span><span class="t" data-ar="في مقلاة، حمّر البصل في زيت ثم أضف الثوم واللحم المفروم." data-hi="एक पैन में तेल में प्याज भूनें, फिर लहसुन और कीमा डालें।"></span></li>
+            <li><span class="step-num">3</span><span class="t" data-ar="أضف البهارات والملح والفلفل واطبخ حتى ينضج اللحم تمامًا." data-hi="मसाले, नमक और मिर्च डालें और कीमा पूरी तरह पकने तक पकाएं।"></span></li>
+            <li><span class="step-num">4</span><span class="t" data-ar="أضف الكزبرة ثم صفّي الدهن الزائد وأتركه يبرد قليلًا." data-hi="हरा धनिया डालें, फिर अतिरिक्त तेल निकालें और थोड़ा ठंडा होने दें।"></span></li>
+            <li><span class="step-num">5</span><span class="t" data-ar="قسّم العجينة إلى كرات، وافرد كل كرة إلى دائرة رفيعة جدًا." data-hi="आटे को गोलियां बनाएं और हर गोली को बहुत पतले गोले में बेलें।"></span></li>
+            <li><span class="step-num">6</span><span class="t" data-ar="ضع ملعقتين من الحشوة وسط الدائرة ثم اكسر بيضة فوقها." data-hi="बीच में 2 चम्मच भरावन रखें फिर ऊपर एक अंडा तोड़ें।"></span></li>
+            <li><span class="step-num">7</span><span class="t" data-ar="اطوِ أطراف العجينة من الجهات الأربع لتشكّل مربعًا." data-hi="चारों तरफ से आटे के किनारे मोड़कर चौकोर आकार बनाएं।"></span></li>
+            <li><span class="step-num">8</span><span class="t" data-ar="اطبخ في صاج مدهون بزيت أو سمن على نار متوسطة من الجهتين 5-7 دقائق لكل جهة." data-hi="तेल या घी लगे तवे पर मध्यम आंच पर दोनों तरफ 5-7 मिनट पकाएं।"></span></li>
+            <li><span class="step-num">9</span><span class="t" data-ar="قدّم ساخنًا مع الشطة أو الشاي." data-hi="गरम चटनी या चाय के साथ परोसें।"></span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. سليق -->
+    <div class="recipe-card">
+      <div class="card-header">
+        <h3>🍚 <span class="t" data-ar="سليق" data-hi="सलीक (मलाई चावल)"></span></h3>
+        <div class="card-meta">
+          <span class="meta-badge">⏱️ <span class="t" data-ar="90 دقيقة" data-hi="90 मिनट"></span></span>
+          <span class="meta-badge">👥 <span class="t" data-ar="6 أشخاص" data-hi="6 लोग"></span></span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="ingredients-section">
+          <h4>🛒 <span class="t" data-ar="المقادير" data-hi="सामग्री"></span></h4>
+          <ul class="ingredients-list">
+            <li><span class="t" data-ar="دجاج كامل – 1 كجم" data-hi="पूरा मुर्गा – 1 किग्रा"></span></li>
+            <li><span class="t" data-ar="أرز أبيض قصير الحبة – 3 أكواب" data-hi="छोटे दाने वाला सफेद चावल – 3 कप"></span></li>
+            <li><span class="t" data-ar="حليب طازج أو كريمة – كوبان" data-hi="ताज़ा दूध या मलाई – 2 कप"></span></li>
+            <li><span class="t" data-ar="بصل – 1 حبة كبيرة" data-hi="प्याज – 1 बड़ा"></span></li>
+            <li><span class="t" data-ar="ثوم – 4 فصوص" data-hi="लहसुन – 4 कलियाँ"></span></li>
+            <li><span class="t" data-ar="هيل – 5 حبات" data-hi="इलायची – 5 दाने"></span></li>
+            <li><span class="t" data-ar="قرفة عود – قطعة" data-hi="दालचीनी – 1 टुकड़ा"></span></li>
+            <li><span class="t" data-ar="قرنفل – 4 حبات" data-hi="लौंग – 4"></span></li>
+            <li><span class="t" data-ar="ورق غار – 2 ورقة" data-hi="तेज पत्ता – 2"></span></li>
+            <li><span class="t" data-ar="فلفل أبيض – ملعقة صغيرة" data-hi="सफेद मिर्च – 1 छोटा चम्मच"></span></li>
+            <li><span class="t" data-ar="ملح – حسب الذوق" data-hi="नमक – स्वादानुसार"></span></li>
+            <li><span class="t" data-ar="سمن – 3 ملاعق" data-hi="घी – 3 चम्मच"></span></li>
+            <li><span class="t" data-ar="ماء – كمية كافية لسلق الدجاج" data-hi="पानी – मुर्गा उबालने के लिए पर्याप्त"></span></li>
+          </ul>
+        </div>
+        <button class="toggle-steps-btn" onclick="toggleSteps(this)">
+          <span class="t" data-ar="▶ طريقة التحضير" data-hi="▶ बनाने की विधि"></span>
+        </button>
+        <div class="steps-section">
+          <h4>📋 <span class="t" data-ar="خطوات التحضير" data-hi="तैयारी के चरण"></span></h4>
+          <ol class="steps-list">
+            <li><span class="step-num">1</span><span class="t" data-ar="ضع الدجاج في قدر كبير مع الماء والبصل والثوم والبهارات الحبة والملح." data-hi="मुर्गे को बड़े बर्तन में पानी, प्याज, लहसुन, साबुत मसाले और नमक के साथ रखें।"></span></li>
+            <li><span class="step-num">2</span><span class="t" data-ar="اسلق الدجاج على نار متوسطة لمدة 45 دقيقة حتى ينضج تمامًا." data-hi="मुर्गे को मध्यम आंच पर 45 मिनट पूरी तरह पकने तक उबालें।"></span></li>
+            <li><span class="step-num">3</span><span class="t" data-ar="أخرج الدجاج واحتفظ بالمرق، وصفّي المرق جيدًا." data-hi="मुर्गा निकालें और शोरबा रखें, शोरबे को अच्छी तरह छान लें।"></span></li>
+            <li><span class="step-num">4</span><span class="t" data-ar="قِس 6 أكواب من المرق وأعده إلى القدر." data-hi="6 कप शोरबा मापें और वापस बर्तन में डालें।"></span></li>
+            <li><span class="step-num">5</span><span class="t" data-ar="أضف الأرز المغسول إلى المرق واطبخ على نار متوسطة مع التحريك المتكرر." data-hi="धुले हुए चावल शोरबे में डालें और बार-बार हिलाते हुए मध्यम आंच पर पकाएं।"></span></li>
+            <li><span class="step-num">6</span><span class="t" data-ar="عندما يشرب الأرز معظم السائل، أضف الحليب أو الكريمة وحرّك باستمرار." data-hi="जब चावल ज़्यादातर पानी सोख लें, दूध या मलाई डालें और लगातार हिलाएं।"></span></li>
+            <li><span class="step-num">7</span><span class="t" data-ar="استمر في التحريك على نار هادئة حتى يصبح الأرز كريميًا ومتماسكًا (20-25 دقيقة)." data-hi="धीमी आंच पर हिलाते रहें जब तक चावल मलाईदार और गाढ़े न हो जाएं (20-25 मिनट)।"></span></li>
+            <li><span class="step-num">8</span><span class="t" data-ar="أضف الفلفل الأبيض وتحقق من الملح." data-hi="सफेद मिर्च डालें और नमक जांचें।"></span></li>
+            <li><span class="step-num">9</span><span class="t" data-ar="ضع الدجاج في فرن ساخن (220°) لمدة 10 دقائق ليتحمر." data-hi="मुर्गे को गर्म ओवन (220°) में 10 मिनट सुनहरा होने तक रखें।"></span></li>
+            <li><span class="step-num">10</span><span class="t" data-ar="قدّم الأرز في طبق كبير مع الدجاج المحمّر في المنتصف وأضف السمن الساخن." data-hi="बड़े थाल में चावल परोसें, बीच में भुना मुर्गा रखें और गर्म घी डालें।"></span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end saudi grid -->
+</div><!-- end saudi section -->
+
+<!-- ======================== INDIAN ======================== -->
+<div id="indian" class="tab-section">
+  <div class="section-title">
+    <h2>🇮🇳 <span id="indian-section-title">الوصفات الهندية</span></h2>
+    <p id="indian-section-sub">نكهات هندية أصيلة وغنية بالتوابل</p>
+  </div>
+  <div class="recipes-grid">
+
+    <!-- 1. برياني دجاج -->
+    <div class="recipe-card">
+      <div class="card-header">
+        <h3>🍛 <span class="t" data-ar="برياني دجاج هندي" data-hi="चिकन बिरयानी"></span></h3>
+        <div class="card-meta">
+          <span class="meta-badge">⏱️ <span class="t" data-ar="90 دقيقة" data-hi="90 मिनट"></span></span>
+          <span class="meta-badge">👥 <span class="t" data-ar="6 أشخاص" data-hi="6 लोग"></span></span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="ingredients-section">
+          <h4>🛒 <span class="t" data-ar="المقادير" data-hi="सामग्री"></span></h4>
+          <ul class="ingredients-list">
+            <li><span class="t" data-ar="دجاج مقطع – 1.2 كجم" data-hi="कटा हुआ मुर्गा – 1.2 किग्रा"></span></li>
+            <li><span class="t" data-ar="أرز بسمتي – 3 أكواب" data-hi="बासमती चावल – 3 कप"></span></li>
+            <li><span class="t" data-ar="زبادي – كوب" data-hi="दही – 1 कप"></span></li>
+            <li><span class="t" data-ar="بصل كبير – 3 حبات (شرائح رفيعة)" data-hi="बड़ा प्याज – 3 (पतले स्लाइस)"></span></li>
+            <li><span class="t" data-ar="طماطم – 2 حبة (مفرومة)" data-hi="टमाटर – 2 (कटे हुए)"></span></li>
+            <li><span class="t" data-ar="ثوم – 6 فصوص (معجون)" data-hi="लहसुन – 6 कलियाँ (पेस्ट)"></span></li>
+            <li><span class="t" data-ar="زنجبيل – قطعة كبيرة (معجون)" data-hi="अदरक – बड़ा टुकड़ा (पेस्ट)"></span></li>
+            <li><span class="t" data-ar="نعناع طازج – حفنة كبيرة" data-hi="ताज़ा पुदीना – बड़ी मुट्ठी"></span></li>
+            <li><span class="t" data-ar="كزبرة خضراء – حفنة" data-hi="हरा धनिया – एक मुट्ठी"></span></li>
+            <li><span class="t" data-ar="فلفل أخضر حار – 4 حبات" data-hi="हरी मिर्च – 4"></span></li>
+            <li><span class="t" data-ar="زيت نباتي – 5 ملاعق" data-hi="वनस्पति तेल – 5 चम्मच"></span></li>
+            <li><span class="t" data-ar="سمن – 3 ملاعق" data-hi="घी – 3 चम्मच"></span></li>
+            <li><span class="t" data-ar="بهارات برياني (هيل، قرفة، قرنفل، ورق غار، كمون) – 1.5 ملعقة" data-hi="बिरयानी मसाला (इलायची, दालचीनी, लौंग, तेज पत्ता, जीरा) – डेढ़ चम्मच"></span></li>
+            <li><span class="t" data-ar="كركم – نصف ملعقة" data-hi="हल्दी – आधा चम्मच"></span></li>
+            <li><span class="t" data-ar="كزبرة مطحونة – ملعقة كبيرة" data-hi="धनिया पाउडर – 1 बड़ा चम्मच"></span></li>
+            <li><span class="t" data-ar="مسحوق الفلفل الأحمر – ملعقة صغيرة" data-hi="लाल मिर्च पाउडर – 1 छोटा चम्मच"></span></li>
+            <li><span class="t" data-ar="بهارات غارام ماسالا – ملعقة صغيرة" data-hi="गरम मसाला – 1 छोटा चम्मच"></span></li>
+            <li><span class="t" data-ar="زعفران مذاب في حليب دافئ – قليل" data-hi="केसर गर्म दूध में घोला हुआ – थोड़ा"></span></li>
+            <li><span class="t" data-ar="ملح – حسب الذوق" data-hi="नमक – स्वादानुसार"></span></li>
+          </ul>
+        </div>
+        <button class="toggle-steps-btn" onclick="toggleSteps(this)">
+          <span class="t" data-ar="▶ طريقة التحضير" data-hi="▶ बनाने की विधि"></span>
+        </button>
+        <div class="steps-section">
+          <h4>📋 <span class="t" data-ar="خطوات التحضير" data-hi="तैयारी के चरण"></span></h4>
+          <ol class="steps-list">
+            <li><span class="step-num">1</span><span class="t" data-ar="انقع الأرز 30 دقيقة ثم اسلقه في ماء مملح مع البهارات الحبة حتى يكتمل نضجه بنسبة 70% وصفّه." data-hi="चावल 30 मिनट भिगोएं, फिर नमकीन पानी में साबुत मसालों के साथ 70% पकने तक उबालें और छानें।"></span></li>
+            <li><span class="step-num">2</span><span class="t" data-ar="حمّر شرائح البصل في الزيت حتى تصبح ذهبية محترقة قليلًا (هذا يعطي النكهة)، ارفعها وضعها على ورق مطبخ." data-hi="प्याज के स्लाइस तेल में थोड़े जले सुनहरे होने तक भूनें (यही स्वाद देता है), निकालकर किचन पेपर पर रखें।"></span></li>
+            <li><span class="step-num">3</span><span class="t" data-ar="في نفس الزيت، أضف الثوم والزنجبيل وحرّك دقيقة." data-hi="उसी तेल में लहसुन और अदरक डालें, 1 मिनट हिलाएं।"></span></li>
+            <li><span class="step-num">4</span><span class="t" data-ar="أضف الطماطم وجميع البهارات المطحونة واطبخ 5 دقائق." data-hi="टमाटर और सभी पिसे मसाले डालें, 5 मिनट पकाएं।"></span></li>
+            <li><span class="step-num">5</span><span class="t" data-ar="أضف الدجاج والزبادي وحرّك جيدًا واطبخ 20 دقيقة على نار متوسطة." data-hi="मुर्गा और दही डालें, अच्छी तरह मिलाएं और मध्यम आंच पर 20 मिनट पकाएं।"></span></li>
+            <li><span class="step-num">6</span><span class="t" data-ar="في قدر ثقيل، ضع طبقة من الأرز ثم طبقة من الدجاج ثم طبقة أرز." data-hi="भारी बर्तन में चावल की एक परत, फिर मुर्गे की परत, फिर चावल की परत लगाएं।"></span></li>
+            <li><span class="step-num">7</span><span class="t" data-ar="رشّ فوق الطبقة الأخيرة: البصل المحمّر، النعناع، الكزبرة، الزعفران بالحليب، السمن." data-hi="ऊपरी परत पर छिड़कें: भुना प्याज, पुदीना, धनिया, दूध में केसर, घी।"></span></li>
+            <li><span class="step-num">8</span><span class="t" data-ar="أغلق القدر بإحكام (ضع خيشًا أو رقاقة ألومنيوم قبل الغطاء لحبس البخار)." data-hi="बर्तन को कसकर बंद करें (भाप रोकने के लिए ढक्कन से पहले आटा या एल्युमीनियम फॉयल लगाएं)।"></span></li>
+            <li><span class="step-num">9</span><span class="t" data-ar="اطبخ على نار هادئة جدًا 30-35 دقيقة (دَم)." data-hi="बहुत धीमी आंच पर 30-35 मिनट दम पर पकाएं।"></span></li>
+            <li><span class="step-num">10</span><span class="t" data-ar="قدّم مباشرة مع الرايتا (زبادي مع خيار)." data-hi="रायते (दही और खीरे) के साथ तुरंत परोसें।"></span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. تكا مسالا -->
+    <div class="recipe-card">
+      <div class="card-header">
+        <h3>🍢 <span class="t" data-ar="تكا مسالا" data-hi="चिकन टिक्का मसाला"></span></h3>
+        <div class="card-meta">
+          <span class="meta-badge">⏱️ <span class="t" data-ar="60 دقيقة" data-hi="60 मिनट"></span></span>
+          <span class="meta-badge">👥 <span class="t" data-ar="4 أشخاص" data-hi="4 लोग"></span></span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="ingredients-section">
+          <h4>🛒 <span class="t" data-ar="المقادير" data-hi="सामग्री"></span></h4>
+          <ul class="ingredients-list">
+            <li><strong><span class="t" data-ar="للتكا (تتبيل الدجاج):" data-hi="टिक्का (मैरिनेड) के लिए:"></span></strong></li>
+            <li><span class="t" data-ar="صدور دجاج – 700 جرام (مكعبات)" data-hi="चिकन ब्रेस्ट – 700 ग्राम (टुकड़े)"></span></li>
+            <li><span class="t" data-ar="زبادي – نصف كوب" data-hi="दही – आधा कप"></span></li>
+            <li><span class="t" data-ar="عصير ليمون – ملعقتان" data-hi="नींबू का रस – 2 चम्मच"></span></li>
+            <li><span class="t" data-ar="معجون ثوم وزنجبيل – ملعقتان" data-hi="लहसुन-अदरक पेस्ट – 2 चम्मच"></span></li>
+            <li><span class="t" data-ar="مسحوق كاشميري أحمر – ملعقة" data-hi="कश्मीरी लाल मिर्च – 1 चम्मच"></span></li>
+            <li><span class="t" data-ar="غارام ماسالا – نصف ملعقة" data-hi="गरम मसाला – आधा चम्मच"></span></li>
+            <li><span class="t" data-ar="ملح وكركم – حسب الذوق" data-hi="नमक और हल्दी – स्वादानुसार"></span></li>
+            <li><strong><span class="t" data-ar="للصلصة:" data-hi="सॉस के लिए:"></span></strong></li>
+            <li><span class="t" data-ar="بصل – 2 حبة (مفروم ناعم)" data-hi="प्याज – 2 (बारीक कटा)"></span></li>
+            <li><span class="t" data-ar="طماطم – 4 حبات كبيرة (هريس)" data-hi="टमाटर – 4 बड़े (प्यूरी)"></span></li>
+            <li><span class="t" data-ar="كريمة – نصف كوب" data-hi="मलाई/क्रीम – आधा कप"></span></li>
+            <li><span class="t" data-ar="معجون الكاجو (اختياري) – 2 ملعقة" data-hi="काजू पेस्ट (वैकल्पिक) – 2 चम्मच"></span></li>
+            <li><span class="t" data-ar="معجون ثوم وزنجبيل – ملعقتان" data-hi="लहसुन-अदरक पेस्ट – 2 चम्मच"></span></li>
+            <li><span class="t" data-ar="زيت – 4 ملاعق، سمن – 2 ملعقة" data-hi="तेल – 4 चम्मच, घी – 2 चम्मच"></span></li>
+            <li><span class="t" data-ar="كزبرة مطحونة – ملعقة ونصف" data-hi="धनिया पाउडर – डेढ़ चम्मच"></span></li>
+            <li><span class="t" data-ar="كمون – نصف ملعقة" data-hi="जीरा – आधा चम्मच"></span></li>
+            <li><span class="t" data-ar="بابريكا – ملعقة" data-hi="पेपरिका – 1 चम्मच"></span></li>
+            <li><span class="t" data-ar="غارام ماسالا – ملعقة صغيرة" data-hi="गरम मसाला – 1 छोटा चम्मच"></span></li>
+            <li><span class="t" data-ar="ملح وسكر – حسب الذوق" data-hi="नमक और चीनी – स्वादानुसार"></span></li>
+          </ul>
+        </div>
+        <button class="toggle-steps-btn" onclick="toggleSteps(this)">
+          <span class="t" data-ar="▶ طريقة التحضير" data-hi="▶ बनाने की विधि"></span>
+        </button>
+        <div class="steps-section">
+          <h4>📋 <span class="t" data-ar="خطوات التحضير" data-hi="तैयारी के चरण"></span></h4>
+          <ol class="steps-list">
+            <li><span class="step-num">1</span><span class="t" data-ar="اخلط مكونات التتبيلة مع الدجاج واتركه يتبّل ساعة على الأقل (أو طوال الليل في الثلاجة)." data-hi="मैरिनेड की सामग्री मुर्गे के साथ मिलाएं और कम से कम 1 घंटे (या रात भर फ्रिज में) मैरिनेट करें।"></span></li>
+            <li><span class="step-num">2</span><span class="t" data-ar="اشوِ الدجاج في الفرن على 220° لمدة 20 دقيقة أو على شواية حتى يتحمر قليلًا." data-hi="मुर्गे को 220° ओवन में 20 मिनट या ग्रिल पर थोड़ा जलने तक भूनें।"></span></li>
+            <li><span class="step-num">3</span><span class="t" data-ar="في مقلاة عميقة، حمّر البصل في الزيت والسمن حتى يذهب إلى الذهبي الداكن." data-hi="गहरे पैन में तेल और घी में प्याज गहरा सुनहरा होने तक भूनें।"></span></li>
+            <li><span class="step-num">4</span><span class="t" data-ar="أضف معجون الثوم والزنجبيل وحرّك دقيقتين." data-hi="लहसुन-अदरक पेस्ट डालें, 2 मिनट हिलाएं।"></span></li>
+            <li><span class="step-num">5</span><span class="t" data-ar="أضف هريس الطماطم وجميع البهارات المطحونة واطبخ 15 دقيقة حتى يتبخر الماء وتُطلق الطماطم الزيت." data-hi="टमाटर प्यूरी और सभी पिसे मसाले डालें, 15 मिनट पकाएं जब तक पानी उड़ जाए और तेल अलग हो।"></span></li>
+            <li><span class="step-num">6</span><span class="t" data-ar="أضف معجون الكاجو إذا كنت تستخدمه وحرّك." data-hi="यदि उपयोग कर रहे हैं तो काजू पेस्ट डालें और मिलाएं।"></span></li>
+            <li><span class="step-num">7</span><span class="t" data-ar="أضف الكريمة وخفّف النار." data-hi="क्रीम डालें और आंच धीमी करें।"></span></li>
+            <li><span class="step-num">8</span><span class="t" data-ar="أضف الدجاج المشوي إلى الصلصة وحرّك برفق واطبخ 10 دقائق." data-hi="भुना मुर्गा सॉस में डालें, धीरे हिलाएं और 10 मिनट पकाएं।"></span></li>
+            <li><span class="step-num">9</span><span class="t" data-ar="رش الغارام ماسالا وزيّن بالكريمة والكزبرة." data-hi="गरम मसाला छिड़कें और क्रीम व धनिये से सजाएं।"></span></li>
+            <li><span class="step-num">10</span><span class="t" data-ar="قدّم مع الخبز الهندي (نان) أو الأرز البسمتي." data-hi="नान या बासमती चावल के साथ परोसें।"></span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. بتر تشكن -->
+    <div class="recipe-card">
+      <div class="card-header">
+        <h3>🧈 <span class="t" data-ar="بتر تشكن" data-hi="बटर चिकन (मुर्ग मखनी)"></span></h3>
+        <div class="card-meta">
+          <span class="meta-badge">⏱️ <span class="t" data-ar="50 دقيقة" data-hi="50 मिनट"></span></span>
+          <span class="meta-badge">👥 <span class="t" data-ar="4 أشخاص" data-hi="4 लोग"></span></span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="ingredients-section">
+          <h4>🛒 <span class="t" data-ar="المقادير" data-hi="सामग्री"></span></h4>
+          <ul class="ingredients-list">
+            <li><span class="t" data-ar="دجاج (صدر أو فخذ) – 700 جرام" data-hi="मुर्गा (ब्रेस्ट या जांघ) – 700 ग्राम"></span></li>
+            <li><span class="t" data-ar="طماطم – 5 حبات كبيرة" data-hi="टमाटर – 5 बड़े"></span></li>
+            <li><span class="t" data-ar="بصل – 2 حبة" data-hi="प्याज – 2"></span></li>
+            <li><span class="t" data-ar="زبدة غير مملحة – 4 ملاعق كبيرة" data-hi="बिना नमक का मक्खन – 4 बड़े चम्मच"></span></li>
+            <li><span class="t" data-ar="كريمة طبخ – ثلاثة أرباع الكوب" data-hi="कुकिंग क्रीम – पौन कप"></span></li>
+            <li><span class="t" data-ar="معجون ثوم وزنجبيل – ملعقتان" data-hi="लहसुन-अदरक पेस्ट – 2 चम्मच"></span></li>
+            <li><span class="t" data-ar="هيل أخضر – 4 حبات" data-hi="हरी इलायची – 4 दाने"></span></li>
+            <li><span class="t" data-ar="قرنفل – 3 حبات" data-hi="लौंग – 3"></span></li>
+            <li><span class="t" data-ar="قرفة – عصا صغيرة" data-hi="दालचीनी – छोटी छड़ी"></span></li>
+            <li><span class="t" data-ar="مسحوق فلفل أحمر حار – نصف ملعقة" data-hi="लाल मिर्च पाउडर – आधा चम्मच"></span></li>
+            <li><span class="t" data-ar="كزبرة مطحونة – ملعقة" data-hi="धनिया पाउडर – 1 चम्मच"></span></li>
+            <li><span class="t" data-ar="كركم – ربع ملعقة" data-hi="हल्दी – चौथाई चम्मच"></span></li>
+            <li><span class="t" data-ar="غارام ماسالا – ملعقة صغيرة" data-hi="गरम मसाला – 1 छोटा चम्मच"></span></li>
+            <li><span class="t" data-ar="كيتشب طماطم – ملعقتان (اختياري)" data-hi="टमाटर केचप – 2 चम्मच (वैकल्पिक)"></span></li>
+            <li><span class="t" data-ar="عسل أو سكر – ملعقة صغيرة" data-hi="शहद या चीनी – 1 छोटा चम्मच"></span></li>
+            <li><span class="t" data-ar="ملح – حسب الذوق" data-hi="नमक – स्वादानुसार"></span></li>
+          </ul>
+        </div>
+        <button class="toggle-steps-btn" onclick="toggleSteps(this)">
+          <span class="t" data-ar="▶ طريقة التحضير" data-hi="▶ बनाने की विधि"></span>
+        </button>
+        <div class="steps-section">
+          <h4>📋 <span class="t" data-ar="خطوات التحضير" data-hi="तैयारी के चरण"></span></h4>
+          <ol class="steps-list">
+            <li><span class="step-num">1</span><span class="t" data-ar="اسلق الطماطم والبصل والبهارات الحبة في كوب ماء 15 دقيقة، ثم حوّلها إلى هريس ناعم وصفّي البذور." data-hi="टमाटर, प्याज और साबुत मसाले एक कप पानी में 15 मिनट उबालें, फिर मुलायम प्यूरी बनाएं और बीज छानें।"></span></li>
+            <li><span class="step-num">2</span><span class="t" data-ar="تبّل الدجاج بالثوم والزنجبيل والملح والكركم واشوِه في الزبدة حتى يتحمر." data-hi="मुर्गे को लहसुन-अदरक, नमक और हल्दी से मैरिनेट करें और मक्खन में सुनहरा होने तक भूनें।"></span></li>
+            <li><span class="step-num">3</span><span class="t" data-ar="في نفس المقلاة، أضف الزبدة وأضف هريس الطماطم." data-hi="उसी पैन में मक्खन और टमाटर प्यूरी डालें।"></span></li>
+            <li><span class="step-num">4</span><span class="t" data-ar="أضف جميع البهارات المطحونة وحرّك واطبخ 12-15 دقيقة حتى تتحد النكهات." data-hi="सभी पिसे मसाले डालें, हिलाएं और 12-15 मिनट पकाएं जब तक स्वाद एकसार न हो जाए।"></span></li>
+            <li><span class="step-num">5</span><span class="t" data-ar="أضف الكريمة والعسل وحرّك على نار هادئة 5 دقائق." data-hi="क्रीम और शहद डालें, धीमी आंच पर 5 मिनट हिलाएं।"></span></li>
+            <li><span class="step-num">6</span><span class="t" data-ar="أضف الدجاج المحمّر إلى الصلصة واطبخ 10 دقائق." data-hi="भुना मुर्गा सॉस में डालें और 10 मिनट पकाएं।"></span></li>
+            <li><span class="step-num">7</span><span class="t" data-ar="رش الغارام ماسالا ودع الدجاج يمتص النكهة." data-hi="गरम मसाला छिड़कें और मुर्गे को स्वाद सोखने दें।"></span></li>
+            <li><span class="step-num">8</span><span class="t" data-ar="قدّم مع الأرز وزيّن بخيط من الكريمة وورقة كزبرة." data-hi="चावल के साथ परोसें, क्रीम की धारी और धनिये की पत्ती से सजाएं।"></span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. دال -->
+    <div class="recipe-card">
+      <div class="card-header">
+        <h3>🫘 <span class="t" data-ar="دال تدكا (عدس هندي)" data-hi="दाल तड़का"></span></h3>
+        <div class="card-meta">
+          <span class="meta-badge">⏱️ <span class="t" data-ar="45 دقيقة" data-hi="45 मिनट"></span></span>
+          <span class="meta-badge">👥 <span class="t" data-ar="4 أشخاص" data-hi="4 लोग"></span></span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="ingredients-section">
+          <h4>🛒 <span class="t" data-ar="المقادير" data-hi="सामग्री"></span></h4>
+          <ul class="ingredients-list">
+            <li><span class="t" data-ar="عدس أصفر (تور دال) – كوب ونصف" data-hi="पीली दाल (तूर दाल) – डेढ़ कप"></span></li>
+            <li><span class="t" data-ar="ماء – 5 أكواب" data-hi="पानी – 5 कप"></span></li>
+            <li><span class="t" data-ar="طماطم – 2 حبة (مفرومة)" data-hi="टमाटर – 2 (कटे हुए)"></span></li>
+            <li><span class="t" data-ar="بصل – 1 حبة كبيرة (مفروم)" data-hi="प्याज – 1 बड़ा (कटा हुआ)"></span></li>
+            <li><span class="t" data-ar="ثوم – 5 فصوص (مفروم)" data-hi="लहसुन – 5 कलियाँ (कटा हुआ)"></span></li>
+            <li><span class="t" data-ar="زنجبيل طازج – ملعقة مبشورة" data-hi="ताज़ा अदरक – 1 चम्मच (कसा हुआ)"></span></li>
+            <li><span class="t" data-ar="فلفل أخضر حار – 2 حبتان" data-hi="हरी मिर्च – 2"></span></li>
+            <li><span class="t" data-ar="سمن أو زبدة – 3 ملاعق" data-hi="घी या मक्खन – 3 चम्मच"></span></li>
+            <li><span class="t" data-ar="كمون حبة – ملعقة صغيرة" data-hi="साबुत जीरा – 1 छोटा चम्मच"></span></li>
+            <li><span class="t" data-ar="خردل أصفر – نصف ملعقة" data-hi="राई – आधा चम्मच"></span></li>
+            <li><span class="t" data-ar="كركم – نصف ملعقة" data-hi="हल्दी – आधा चम्मच"></span></li>
+            <li><span class="t" data-ar="مسحوق فلفل أحمر – نصف ملعقة" data-hi="लाल मिर्च पाउडर – आधा चम्मच"></span></li>
+            <li><span class="t" data-ar="كزبرة مطحونة – ملعقة" data-hi="धनिया पाउडर – 1 चम्मच"></span></li>
+            <li><span class="t" data-ar="غارام ماسالا – نصف ملعقة" data-hi="गरम मसाला – आधा चम्मच"></span></li>
+            <li><span class="t" data-ar="عصير ليمون – ملعقتان" data-hi="नींबू का रस – 2 चम्मच"></span></li>
+            <li><span class="t" data-ar="كزبرة خضراء – للتزيين" data-hi="हरा धनिया – सजावट के लिए"></span></li>
+            <li><span class="t" data-ar="ملح – حسب الذوق" data-hi="नमक – स्वादानुसार"></span></li>
+          </ul>
+        </div>
+        <button class="toggle-steps-btn" onclick="toggleSteps(this)">
+          <span class="t" data-ar="▶ طريقة التحضير" data-hi="▶ बनाने की विधि"></span>
+        </button>
+        <div class="steps-section">
+          <h4>📋 <span class="t" data-ar="خطوات التحضير" data-hi="तैयारी के चरण"></span></h4>
+          <ol class="steps-list">
+            <li><span class="step-num">1</span><span class="t" data-ar="اغسل العدس جيدًا واسلقه في الماء مع الكركم والملح لمدة 25-30 دقيقة حتى يصبح طريًا جدًا." data-hi="दाल अच्छी तरह धोएं और पानी में हल्दी व नमक के साथ 25-30 मिनट बहुत नरम होने तक पकाएं।"></span></li>
+            <li><span class="step-num">2</span><span class="t" data-ar="اهرس العدس جزئيًا بملعقة خشبية ليصبح نصف كريمي." data-hi="दाल को लकड़ी के चम्मच से आंशिक रूप से मैश करें ताकि अर्ध-मलाईदार हो।"></span></li>
+            <li><span class="step-num">3</span><span class="t" data-ar="في مقلاة صغيرة (للتدكة)، سخّن السمن على نار عالية." data-hi="एक छोटे पैन (तड़के के लिए) में घी तेज आंच पर गर्म करें।"></span></li>
+            <li><span class="step-num">4</span><span class="t" data-ar="أضف الكمون والخردل وانتظر حتى يتفرقعان (10 ثوانٍ)." data-hi="जीरा और राई डालें और चटकने का इंतज़ार करें (10 सेकंड)।"></span></li>
+            <li><span class="step-num">5</span><span class="t" data-ar="أضف البصل واطبخ 8 دقائق حتى يتحمر." data-hi="प्याज डालें और 8 मिनट सुनहरा होने तक पकाएं।"></span></li>
+            <li><span class="step-num">6</span><span class="t" data-ar="أضف الثوم والزنجبيل والفلفل الأخضر وحرّك دقيقتين." data-hi="लहसुन, अदरक और हरी मिर्च डालें, 2 मिनट हिलाएं।"></span></li>
+            <li><span class="step-num">7</span><span class="t" data-ar="أضف الطماطم وجميع البهارات المطحونة واطبخ 10 دقائق." data-hi="टमाटर और सभी पिसे मसाले डालें, 10 मिनट पकाएं।"></span></li>
+            <li><span class="step-num">8</span><span class="t" data-ar="صبّ التدكة فوق العدس المسلوق وحرّك جيدًا." data-hi="तड़का उबली दाल के ऊपर डालें और अच्छी तरह मिलाएं।"></span></li>
+            <li><span class="step-num">9</span><span class="t" data-ar="أضف عصير الليمون وتحقق من الملح." data-hi="नींबू का रस डालें और नमक जांचें।"></span></li>
+            <li><span class="step-num">10</span><span class="t" data-ar="قدّم ساخنًا مع أرز أبيض أو خبز نان وزيّن بالكزبرة." data-hi="सफेद चावल या नान के साथ गरम परोसें और धनिये से सजाएं।"></span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. سمبوسة هندية -->
+    <div class="recipe-card">
+      <div class="card-header">
+        <h3>🥟 <span class="t" data-ar="سمبوسة هندية (سموسة)" data-hi="समोसा"></span></h3>
+        <div class="card-meta">
+          <span class="meta-badge">⏱️ <span class="t" data-ar="75 دقيقة" data-hi="75 मिनट"></span></span>
+          <span class="meta-badge">👥 <span class="t" data-ar="20 قطعة" data-hi="20 नग"></span></span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="ingredients-section">
+          <h4>🛒 <span class="t" data-ar="المقادير" data-hi="सामग्री"></span></h4>
+          <ul class="ingredients-list">
+            <li><strong><span class="t" data-ar="للعجينة:" data-hi="आटे के लिए:"></span></strong></li>
+            <li><span class="t" data-ar="دقيق أبيض – 2 كوب" data-hi="मैदा – 2 कप"></span></li>
+            <li><span class="t" data-ar="سمن أو زيت – 4 ملاعق" data-hi="घी या तेल – 4 चम्मच"></span></li>
+            <li><span class="t" data-ar="ملح – نصف ملعقة" data-hi="नमक – आधा चम्मच"></span></li>
+            <li><span class="t" data-ar="ماء بارد – نصف كوب تقريبًا" data-hi="ठंडा पानी – लगभग आधा कप"></span></li>
+            <li><span class="t" data-ar="كمون حبة – نصف ملعقة" data-hi="साबुत जीरा – आधा चम्मच"></span></li>
+            <li><strong><span class="t" data-ar="للحشوة:" data-hi="भरावन के लिए:"></span></strong></li>
+            <li><span class="t" data-ar="بطاطا مسلوقة – 4 حبات كبيرة" data-hi="उबले आलू – 4 बड़े"></span></li>
+            <li><span class="t" data-ar="بازلاء مجمدة – نصف كوب" data-hi="जमे हुए मटर – आधा कप"></span></li>
+            <li><span class="t" data-ar="بصل – 1 حبة صغيرة (مفروم)" data-hi="प्याज – 1 छोटा (कटा हुआ)"></span></li>
+            <li><span class="t" data-ar="ثوم وزنجبيل – ملعقة صغيرة" data-hi="लहसुन-अदरक – 1 छोटा चम्मच"></span></li>
+            <li><span class="t" data-ar="كزبرة خضراء – حفنة كبيرة" data-hi="हरा धनिया – बड़ी मुट्ठी"></span></li>
+            <li><span class="t" data-ar="كمون مطحون – ملعقة صغيرة" data-hi="जीरा पाउडर – 1 छोटा चम्मच"></span></li>
+            <li><span class="t" data-ar="غارام ماسالا – نصف ملعقة" data-hi="गरम मसाला – आधा चम्मच"></span></li>
+            <li><span class="t" data-ar="مسحوق مانجو جاف (آمتشور) – نصف ملعقة (أو عصير ليمون)" data-hi="आमचूर पाउडर – आधा चम्मच (या नींबू का रस)"></span></li>
+            <li><span class="t" data-ar="فلفل أخضر – 2 حبتان (مفروم)" data-hi="हरी मिर्च – 2 (कटी हुई)"></span></li>
+            <li><span class="t" data-ar="ملح وفلفل – حسب الذوق" data-hi="नमक और काली मिर्च – स्वादानुसार"></span></li>
+            <li><span class="t" data-ar="زيت للقلي" data-hi="तलने के लिए तेल"></span></li>
+          </ul>
+        </div>
+        <button class="toggle-steps-btn" onclick="toggleSteps(this)">
+          <span class="t" data-ar="▶ طريقة التحضير" data-hi="▶ बनाने की विधि"></span>
+        </button>
+        <div class="steps-section">
+          <h4>📋 <span class="t" data-ar="خطوات التحضير" data-hi="तैयारी के चरण"></span></h4>
+          <ol class="steps-list">
+            <li><span class="step-num">1</span><span class="t" data-ar="اعجن الدقيق مع السمن والملح والكمون أولًا حتى يصبح متفتتًا، ثم أضف الماء تدريجيًا واعجن حتى تحصل على عجينة صلبة قابلة للفرد. غطِّها 30 دقيقة." data-hi="पहले मैदे को घी, नमक और जीरे के साथ रगड़ें जब तक टुकड़े न हों, फिर धीरे-धीरे पानी डालकर कड़ा आटा गूंधें। 30 मिनट ढककर रखें।"></span></li>
+            <li><span class="step-num">2</span><span class="t" data-ar="هرّس البطاطا المسلوقة بشوكة (لا تجعلها ناعمة جدًا)." data-hi="उबले आलू को कांटे से मैश करें (बहुत ज़्यादा मुलायम न करें)।"></span></li>
+            <li><span class="step-num">3</span><span class="t" data-ar="في مقلاة، سخّن ملعقة زيت وأضف البصل والثوم والزنجبيل والفلفل الأخضر حتى يذبل البصل." data-hi="एक पैन में 1 चम्मच तेल गर्म करें और प्याज, लहसुन, अदरक, हरी मिर्च प्याज नरम होने तक पकाएं।"></span></li>
+            <li><span class="step-num">4</span><span class="t" data-ar="أضف البازلاء والبهارات واطبخ دقيقتين." data-hi="मटर और मसाले डालें, 2 मिनट पकाएं।"></span></li>
+            <li><span class="step-num">5</span><span class="t" data-ar="أضف البطاطا والكزبرة الخضراء وآمتشور أو الليمون وحرّك، ثم أتركه يبرد." data-hi="आलू, हरा धनिया और आमचूर या नींबू डालें, मिलाएं और ठंडा होने दें।"></span></li>
+            <li><span class="step-num">6</span><span class="t" data-ar="قسّم العجينة إلى كرات متوسطة وافرد كل كرة دائرة وقسّمها من المنتصف." data-hi="आटे को मध्यम गोलियां बनाएं, हर गोली को गोले में बेलें और बीच से काटें।"></span></li>
+            <li><span class="step-num">7</span><span class="t" data-ar="اطوِ نصف الدائرة على شكل مخروط وأغلق الحافة بالماء، ثم ضع الحشوة وأغلق الفتحة العلوية." data-hi="आधे गोले को शंकु में मोड़ें और किनारे पानी से बंद करें, भरावन भरें और ऊपरी छेद बंद करें।"></span></li>
+            <li><span class="step-num">8</span><span class="t" data-ar="اقلِ السمبوسة في زيت متوسط الحرارة (160°) لمدة 8-10 دقائق حتى تصبح ذهبية اللون. لا تجعل الزيت ساخنًا جدًا." data-hi="समोसे को मध्यम गर्म तेल (160°) में 8-10 मिनट सुनहरे होने तक तलें। तेल बहुत गर्म न हो।"></span></li>
+            <li><span class="step-num">9</span><span class="t" data-ar="قدّم مع صلصة النعناع والليمون أو الصلصة الحمراء الحارة." data-hi="पुदीना-नींबू की चटनी या लाल तीखी चटनी के साथ परोसें।"></span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end indian grid -->
+</div><!-- end indian section -->
+
+<footer>
+  <p id="footer-text">🍽️ موقع الوصفات الاحترافي &mdash; أشهى الوصفات السعودية والهندية</p>
+</footer>
+
+<script>
+  // ===== LANGUAGE DATA =====
+  var lang = 'ar';
+
+  var strings = {
+    ar: {
+      siteTitle: '🍽️ الشيف أبو ناصر',
+      siteSubtitle: 'أشهى الوصفات السعودية والهندية بتفاصيل كاملة',
+      tabSaudi: 'الأكل السعودي',
+      tabIndian: 'الأكل الهندي',
+      saudiSectionTitle: 'الوصفات السعودية',
+      saudiSectionSub: 'أشهى الأكلات الخليجية الأصيلة',
+      indianSectionTitle: 'الوصفات الهندية',
+      indianSectionSub: 'نكهات هندية أصيلة وغنية بالتوابل',
+      footerText: '🍽️ موقع الوصفات الاحترافي — أشهى الوصفات السعودية والهندية',
+    },
+    hi: {
+      siteTitle: '🍽️ शेफ अबू नासिर',
+      siteSubtitle: 'सऊदी और भारतीय व्यंजनों की पूरी विधि',
+      tabSaudi: 'सऊदी खाना',
+      tabIndian: 'भारतीय खाना',
+      saudiSectionTitle: 'सऊदी व्यंजन',
+      saudiSectionSub: 'प्रामाणिक खाड़ी देशों के स्वादिष्ट व्यंजन',
+      indianSectionTitle: 'भारतीय व्यंजन',
+      indianSectionSub: 'असली भारतीय स्वाद, मसालों से भरपूर',
+      footerText: '🍽️ पेशेवर रेसिपी वेबसाइट — सऊदी और भारतीय व्यंजन',
+    }
+  };
+
+  function setLang(l) {
+    lang = l;
+    var s = strings[l];
+    var isHi = (l === 'hi');
+
+    // Direction
+    document.documentElement.setAttribute('lang', l);
+    document.documentElement.setAttribute('dir', isHi ? 'ltr' : 'rtl');
+    document.body.style.direction = isHi ? 'ltr' : 'rtl';
+
+    // Header texts
+    document.getElementById('site-title').textContent = s.siteTitle;
+    document.getElementById('site-subtitle').textContent = s.siteSubtitle;
+
+    // Tab labels
+    document.getElementById('tab-saudi-label').textContent = s.tabSaudi;
+    document.getElementById('tab-indian-label').textContent = s.tabIndian;
+
+    // Section titles
+    document.getElementById('saudi-section-title').textContent = s.saudiSectionTitle;
+    document.getElementById('saudi-section-sub').textContent = s.saudiSectionSub;
+    document.getElementById('indian-section-title').textContent = s.indianSectionTitle;
+    document.getElementById('indian-section-sub').textContent = s.indianSectionSub;
+
+    // Footer
+    document.getElementById('footer-text').textContent = s.footerText;
+
+    // All translatable spans
+    document.querySelectorAll('.t').forEach(function(el) {
+      el.textContent = el.getAttribute('data-' + l);
+    });
+
+    // Toggle step buttons that are open — update their text too
+    document.querySelectorAll('.toggle-steps-btn').forEach(function(btn) {
+      var card = btn.closest('.card-body');
+      var steps = card.querySelector('.steps-section');
+      var isOpen = steps.classList.contains('open');
+      var openText = isHi ? '▼ विधि छुपाएं' : '▼ إخفاء طريقة التحضير';
+      var closedText = isHi ? '▶ बनाने की विधि' : '▶ طريقة التحضير';
+      btn.querySelector('.t').textContent = isOpen ? openText : closedText;
+    });
+
+    // Lang buttons
+    document.getElementById('btn-ar').classList.toggle('active', l === 'ar');
+    document.getElementById('btn-hi').classList.toggle('active', l === 'hi');
+  }
+
+  // ===== TABS =====
+  function showTab(tab) {
+    document.querySelectorAll('.tab-section').forEach(function(s) { s.classList.remove('active'); });
+    document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    document.getElementById(tab).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+
+  // ===== TOGGLE STEPS =====
+  function toggleSteps(btn) {
+    var card = btn.closest('.card-body');
+    var steps = card.querySelector('.steps-section');
+    var isOpen = steps.classList.toggle('open');
+    var isHi = (lang === 'hi');
+    var openText = isHi ? '▼ विधि छुपाएं' : '▼ إخفاء طريقة التحضير';
+    var closedText = isHi ? '▶ बनाने की विधि' : '▶ طريقة التحضير';
+    btn.querySelector('.t').textContent = isOpen ? openText : closedText;
+  }
+
+  // Init: render Arabic by default
+  setLang('ar');
+</script>
+
+</body>
+</html>
